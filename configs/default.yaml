@@ -1,0 +1,60 @@
+# LongCat-Flash-Prover Default Configuration
+
+model:
+  name: "longcat-flash-prover"
+  total_params: "560B"
+  active_params: "27B"
+  num_experts: 64
+  top_k: 8
+  hidden_size: 4096
+  num_layers: 48
+  num_heads: 32
+  intermediate_size: 11008
+  max_seq_length: 32768
+  vocab_size: 128256
+
+hispo:
+  # Hierarchical Importance Sampling Policy Optimization
+  delta_seq: 0.3          # Sequence-level discrepancy threshold
+  delta_tok: 0.5          # Token-level discrepancy threshold
+  epsilon_neg_low: 0.2    # Negative advantage lower clip
+  epsilon_neg_sub: 0.28   # Negative advantage upper clip
+  epsilon_pos_sub: 0.28   # Positive advantage clip
+  group_size: 16          # G: number of samples per prompt
+  max_gen_length: 16384   # Maximum generation length
+  learning_rate: 1.0e-6
+  kl_coeff: 0.0           # KL divergence coefficient (removed per paper)
+  use_length_normalization: true
+
+training:
+  cold_start:
+    sft_epochs: 3
+    sft_batch_size: 64
+    sft_lr: 2.0e-5
+  iteration:
+    num_iterations: 3
+    sft_epochs: 2
+    rl_steps: 100
+    rl_batch_size: 256
+    rollout_batch_size: 512
+    num_samples_per_prompt: 16  # N
+
+synthesis:
+  num_responses: 64          # N: responses per problem for synthesis
+  max_tir_rounds: 8          # Maximum tool interaction rounds
+  rejection_sampling: true
+
+verification:
+  lean4_server_url: "http://localhost:8765"
+  timeout_seconds: 300
+  max_retries: 3
+
+evaluation:
+  benchmarks:
+    - "minif2f"
+    - "matholympiad"
+    - "proofnet"
+    - "proverbench"
+    - "putnambench"
+  pass_at_k: [1, 8, 32]
+  max_budget: 32
